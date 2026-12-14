@@ -1,0 +1,130 @@
+[
+  {
+    "id": "first",
+    "title": "Create your first practice draft",
+    "intro": "Start on a staging shop with WooCommerce active and stock management enabled. The two small CSVs below use the fictional SKU SL-WORKSHOP-01.",
+    "steps": [
+      "Download 01-create-draft.csv. In WooCommerce → Products, search for SL-WORKSHOP-01. If it already exists, use a different unused SKU in both practice files.",
+      "Open WooCommerce → Kepl3r Supplier CSV Updates → Imports. Choose the first CSV and select Choose columns. Match SKU, Name, Regular price and Stock to their matching headings. Tick Create unknown SKUs as draft simple products.",
+      "Select Build preview. Review the product journal. It should show one proposed new draft at 24.00 with 20 units. Select Approve and apply changes. Leave this job in the history for the next lesson.",
+      "Search for the SKU in WooCommerce → Products. Open its draft. Check the regular price and managed stock quantity."
+    ],
+    "check": "The product stays in Draft and has 20 units. Nothing is published to your storefront."
+  },
+  {
+    "id": "update",
+    "title": "Change a price and undo it",
+    "intro": "Use the draft from the first exercise.",
+    "steps": [
+      "Download 02-update-stock-price.csv. Open Imports, choose the file and select Choose columns. Map SKU, Regular price and Stock. Leave draft creation unchecked.",
+      "Build the preview. Find SL-WORKSHOP-01 and check that price moves from 24.00 to 22.50 and stock from 20 to 12. Approve and apply changes.",
+      "Open the completed update job and select Roll back this import. Reopen the product in another tab and refresh it."
+    ],
+    "check": "The second job says Rollback finished. The draft has its original 24.00 price and 20 units. Each job has its own evidence."
+  },
+  {
+    "id": "protect",
+    "title": "See a later edit survive rollback",
+    "intro": "A journal entry is a record of the reviewed values. Kepl3r Supplier CSV Updates checks the product again before writing.",
+    "steps": [
+      "Repeat the update exercise and apply it. Open the draft in WooCommerce, change its stock quantity to 9 and save it.",
+      "Return to the completed update job and select Roll back this import. Filter the journal to Protected on rollback.",
+      "Open the product. Both values on this row were kept because a mapped field changed. Decide the current correct values in WooCommerce or make a fresh preview."
+    ],
+    "check": "The later stock count of 9 survives. The protected row is visible with an explanation."
+  },
+  {
+    "id": "mapping",
+    "title": "Prepare a real supplier CSV",
+    "intro": "The first row contains field headings. Each subsequent nonblank record describes one SKU.",
+    "steps": [
+      "Export text as UTF-8. Commas, tabs, pipes and semicolons are supported. Put delimiters and newlines inside double-quoted CSV cells. Excel users should format identifiers as Text before saving.",
+      "Map exactly one SKU column and at least one of Regular price and Stock. A Name column is used only when creating a draft. Other columns are ignored.",
+      "Preserve leading zeroes and SKU case. Empty price or stock means leave it unchanged. Zero explicitly sets zero. Use a decimal point and the shop currency. Stock is a non-negative whole number.",
+      "The upload limit is the smaller of 16 MiB and your hosting limit. Use 2 to 80 named columns. Split an oversized delivery into files with disjoint sets of SKUs."
+    ],
+    "check": "A preview lists expected changes. Blank fields and unchanged products do not create proposed writes."
+  },
+  {
+    "id": "scope",
+    "title": "Choose which products change",
+    "intro": "Free supports manual updates to simple WooCommerce products.",
+    "steps": [
+      "New SKUs are held unless you opt into draft creation and map a name. Drafts stay unpublished. Existing names stay as the merchant wrote them.",
+      "To import quantities, enable WooCommerce → Settings → Products → Inventory → Manage stock, and enable stock tracking on that product. Products with untracked stock hold the row.",
+      "Variations and extension-defined product types are held. A missing product in the CSV keeps its catalogue values. Both occurrences of a duplicate SKU are held.",
+      "If a proposed regular price would clear an existing WooCommerce sale, the row is held. Review that product’s sale price and schedule, then prepare a fresh preview."
+    ],
+    "check": "A smaller feed cannot silently delete or zero products it omits."
+  },
+  {
+    "id": "jobs",
+    "title": "Run a large file in short batches",
+    "intro": "A manual import advances while its job screen is open.",
+    "steps": [
+      "Build preview reads the complete file before offering approval. On the job screen choose Pause after this batch to stop cleanly. Closing the tab leaves the last committed batch in the database.",
+      "Reopen Imports → Import history, select the job and choose Continue processing. With JavaScript disabled, select Process next batch until the status changes.",
+      "Use the exact SKU and Result filters to narrow the journal. Next page and Previous page display ten rows at a time. An old tab can safely be refreshed. A busy response means another request owns the shop worker."
+    ],
+    "check": "A job resumes from its saved position. Simply opening the overview never runs an import."
+  },
+  {
+    "id": "undo",
+    "title": "Read a rollback result",
+    "intro": "Rollback applies to a complete import for up to 30 days after approval.",
+    "steps": [
+      "Before changing anything live, keep the shop’s normal backups. For an import older than 24 hours that has not been approved, upload and preview it again.",
+      "Existing products return to their before-values when the reviewed fields, identity and observed history match. A sale, manual recount or another import can protect a row.",
+      "For a new, untouched draft, rollback moves the draft to WooCommerce Trash. A later edit, order reference, reservation, missing permission or disabled Trash protects it. Restore a trashed product from WooCommerce → Products → Trash while WordPress still retains it.",
+      "Read counts for Restored and Protected on rollback. A protected row needs a human decision. Do not re-upload an old supplier quantity without comparing live stock."
+    ],
+    "check": "You can account for each applied row as restored or protected. Orders remain in WooCommerce."
+  },
+  {
+    "id": "fix",
+    "title": "Resolve an interrupted or held import",
+    "intro": "Use the state and reason beside the product to choose the next action.",
+    "steps": [
+      "File rejected: check UTF-8, headings, extension and effective upload limit. Divide a large file by SKU. A source record larger than 256 KiB needs to be shortened.",
+      "No changes: compare the mapped heading, the shop currency and the exact SKU. Held rows with a duplicate or case mismatch require a corrected source and a fresh preview.",
+      "Unexpected shop identity, currency or history: inspect whether the shop was moved, the currency changed or Free was deactivated. Old evidence remains readable. Start a fresh preview for new changes.",
+      "A database or space error pauses the request. Check the host’s free space and InnoDB tables. Reopen the same job when the database is available. Check the journal before starting another job."
+    ],
+    "check": "The reason explains which rows can be retried safely."
+  },
+  {
+    "id": "editions",
+    "title": "Use the free and paid editions together",
+    "intro": "Free works indefinitely for manual CSVs and whole-import rollback. Pro operates its own supplier workflows.",
+    "steps": [
+      "Install Pro from your purchase email. Leave Free active to keep observing edits for your manual import history. On multisite, upload through Network Admin and activate in each intended shop.",
+      "With both active, WooCommerce → Supplier Ledger opens Pro. Choose Open free imports and their rollback history, or open WooCommerce → Kepl3r Supplier CSV Updates. Return using Open Pro workspace.",
+      "A free manual job belongs to Free. A Pro supplier job belongs to Pro. To schedule a file, create a supplier in Pro and map the original CSV. Finish or pause outstanding work before starting another import that touches the same SKUs."
+    ],
+    "check": "Both histories stay available. Your WooCommerce catalogue is shared across both workspaces."
+  },
+  {
+    "id": "privacy",
+    "title": "Know what stays on the shop",
+    "intro": "The manual edition works locally.",
+    "steps": [
+      "The shop database stores the uploaded CSV in private chunks together with mapping, owner user ID, product SKU, proposed and previous values. Use supplier feeds without customer information.",
+      "No telemetry or automatic external service is used by Free. Opening a configured Pro checkout or support link is a deliberate visit to that provider.",
+      "The daily WordPress cleanup runs in small batches. Jobs and input are eligible for removal after 30 days without activity. While Free is inactive, its cleanup stops. Database backups have separate retention.",
+      "Use the diagnostic text below when needed. It contains software versions and the PHP memory limit. For a public forum, remove identifying details from screenshots. Never post raw feeds, admin links with tokens, customer data, passwords or licence keys.",
+      "Removing the installed plugin keeps the journal in the database. For permanent removal, first back up and finish any rollback you need. Your database administrator can identify this shop’s four slfree_ tables by its WordPress site prefix and remove the inactive plugin data after you authorise it."
+    ],
+    "check": "You choose what to share with support."
+  },
+  {
+    "id": "support",
+    "title": "Get support by message",
+    "intro": "For a problem, collect the smallest example that shows the behaviour.",
+    "steps": [
+      "Describe the action, the expected result and the actual result. Give the job state and whether it is a preview, apply or rollback. Include the shop timezone and approximate time.",
+      "Use a made-up SKU and a tiny sample CSV. Include the diagnostic text and the row’s reason. Strip customer details and supplier credentials.",
+      "Free directory customers can open a topic from the plugin’s Support tab on WordPress.org once its listing is published. Paid customers can use their purchase email or customer portal to find the private support channel. Billing questions belong in a private channel."
+    ],
+    "check": "A support request can be handled entirely in writing."
+  }
+]
